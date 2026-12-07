@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Cravings Cafe | Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f1e8;
+      --text: #2c241b;
+      --text-soft: #5c4f42;
+      --text-muted: #8a7b6b;
+      --gold: #b8973a;
+      --line: rgba(44, 36, 27, 0.12);
+      --line-strong: rgba(44, 36, 27, 0.22);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: #e8e0d4;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 48px 20px;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .menu-wrapper {
+      width: 100%;
+      max-width: 780px;
+      background: var(--bg);
+      border-radius: 2px;
+      box-shadow:
+        0 1px 2px rgba(44, 36, 27, 0.04),
+        0 8px 32px rgba(44, 36, 27, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .inner {
+      padding: 52px 56px 44px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.75rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .menu-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .header-rule {
+      width: 48px;
+      height: 1px;
+      background: var(--gold);
+      margin: 22px auto 0;
+    }
+
+    /* Category nav – mobile only */
+    .cat-nav {
+      display: none;
+    }
+
+    /* Columns */
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 42px 48px;
+    }
+
+    .section {
+      margin-bottom: 28px;
+      scroll-margin-top: 16px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .items {
+      list-style: none;
+    }
+
+    .items li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 6px 0;
+      gap: 12px;
+    }
+
+    .item-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.12rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .price {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    /* Full width Add-ons */
+    .full-width {
+      margin-top: 12px;
+      padding-top: 8px;
+    }
+
+    .addons-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 48px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+    }
+
+    .address {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    .phone {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+
+    .phone a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .phone a:hover {
+      color: var(--gold);
+    }
+
+    /* ========== Mobile ========== */
+    @media (max-width: 680px) {
+      body {
+        padding: 16px 12px;
+        background: #e5ddd0;
+      }
+
+      .menu-wrapper {
+        border-radius: 4px;
+        box-shadow: 0 4px 24px rgba(44, 36, 27, 0.1);
+      }
+
+      .inner {
+        padding: 32px 20px 28px;
+      }
+
+      h1 {
+        font-size: 2rem;
+        letter-spacing: 0.02em;
+      }
+
+      .eyebrow {
+        font-size: 0.65rem;
+        margin-bottom: 10px;
+      }
+
+      .menu-label {
+        font-size: 0.68rem;
+      }
+
+      .header-rule {
+        margin-top: 18px;
+      }
+
+      /* Category chips */
+      .cat-nav {
+        display: block;
+        margin: 20px 0 8px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .cat-nav::-webkit-scrollbar { display: none; }
+
+      .cat-nav-inner {
+        display: flex;
+        gap: 8px;
+        width: max-content;
+        padding: 0 2px;
+      }
+
+      .cat-chip {
+        flex-shrink: 0;
+        padding: 7px 14px;
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-soft);
+        background: transparent;
+        border: 1px solid var(--line-strong);
+        border-radius: 100px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+      }
+
+      .cat-chip:active,
+      .cat-chip:hover {
+        background: var(--text);
+        color: var(--bg);
+        border-color: var(--text);
+      }
+
+      .columns {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .section {
+        margin-bottom: 22px;
+      }
+
+      .section-title {
+        font-size: 0.7rem;
+        letter-spacing: 0.18em;
+        margin-bottom: 10px;
+        padding-bottom: 7px;
+      }
+
+      .items li {
+        padding: 7px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .items li:last-child {
+        border-bottom: none;
+      }
+
+      .item-name {
+        font-size: 1.15rem;
+      }
+
+      .price {
+        font-size: 0.85rem;
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .addons-row {
+        grid-template-columns: 1fr;
+      }
+
+      footer {
+        margin-top: 28px;
+        padding-top: 22px;
+      }
+
+      .address {
+        font-size: 0.78rem;
+      }
+
+      .phone {
+        font-size: 0.95rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .inner {
+        padding: 28px 16px 24px;
+      }
+      h1 {
+        font-size: 1.75rem;
+      }
+      .item-name {
+        font-size: 1.08rem;
+      }
+    }
+
+    /* Print */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .menu-wrapper {
+        box-shadow: none;
+        max-width: 100%;
+      }
+      .cat-nav {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="menu-wrapper">
+    <div class="inner">
+
+      <header>
+        <div class="eyebrow">Est. Bhilai</div>
+        <h1>The Cravings Cafe</h1>
+        <div class="menu-label">Menu</div>
+        <div class="header-rule"></div>
+      </header>
+
+      <!-- Category quick-jump (mobile) -->
+      <nav class="cat-nav" aria-label="Menu categories">
+        <div class="cat-nav-inner">
+          <a class="cat-chip" href="#maggie">Maggie</a>
+          <a class="cat-chip" href="#sandwich">Sandwich</a>
+          <a class="cat-chip" href="#pizza">Pizza</a>
+          <a class="cat-chip" href="#pasta">Pasta</a>
+          <a class="cat-chip" href="#fries">Fries</a>
+          <a class="cat-chip" href="#nachos">Nachos</a>
+          <a class="cat-chip" href="#beverages">Beverages</a>
+          <a class="cat-chip" href="#bhel">Bhel</a>
+          <a class="cat-chip" href="#snacks">Snacks</a>
+          <a class="cat-chip" href="#pavbhaji">Pav Bhaji</a>
+          <a class="cat-chip" href="#vrat">Vrat Special</a>
+          <a class="cat-chip" href="#other">Other</a>
+          <a class="cat-chip" href="#addons">Add Ons</a>
+        </div>
+      </nav>
+
+      <div class="columns">
+        <!-- LEFT -->
+        <div class="left">
+          <div class="section" id="maggie">
+            <h2 class="section-title">Maggie</h2>
+            <ul class="items">
+              <li><span class="item-name">Masala Maggie</span><span class="price">50/-</span></li>
+              <li><span class="item-name">Veg Maggie</span><span class="price">60/-</span></li>
+              <li><span class="item-name">Peri-Peri Maggie</span><span class="price">70/-</span></li>
+              <li><span class="item-name">Cheese Magic Maggie</span><span class="price">80/-</span></li>
+            </ul>
+          </div>
+
+          <div class="section" id="sandwich">
+            <h2 class="section-title">Sandwich</h2>
+            <ul class="items">
+              <li><span class="item-name">Cheese Corn Sandwich</span><span class="price">70/-</span></li>
+              <li><span class="item-name">Bombay Masala Sandwich</span><span class="price">80/-</span></li>
+              <li><span class="item-name">Veg Cheese Sandwich</span><span class="price">90/-</span></li>
+            </ul>
+          </div>
+
+          <div class="section" id="pizza">
+            <h2 class="section-title">Pizza</h2>
+            <ul class="items">
+              <li><span class="item-name">Cheese Corn</span><span class="price">120/-</span></li>
+              <li><span class="item-name">Cheese Paneer Pizza</span><span class="price">140/-</span></li>
+              <li><span class="item-name">Veg Paneer Pizza</span><span class="price">150/-</span></li>
+            </ul>
+          </div>
+
+          <div class="section" id="pasta">
+            <h2 class="section-title">Pasta</h2>
+            <ul class="items">
+              <li><span class="item-name">Magic Pasta</span><span class="price">80/-</span></li>
+              <li><span class="item-name">Red Pasta</span><span class="price">90/-</span></li>
+              <li><span class="item-name">Cheese Magic Pasta</span><span class="price">100/-</span></li>
+              <li><span class="item-name">White Pasta</span><span class="price">100/-</span></li>
+              <li><span class="item-name">Mix Pasta</span><span class="price">120/-</span></li>
+            </ul>
+          </div>
+
+          <div class="section" id="fries">
+            <h2 class="section-title">Fries</h2>
+            <ul class="items">
+              <li><span class="item-name">Salted Fries</span><span class="price">70/-</span></li>
+              <li><span class="item-name">Peri-Peri Fries</span><span class="price">80/-</span></li>
+              <li><span class="item-name">Loaded Fries</span><span class="price">100/-</span></li>
+            </ul>
+          </div>
+
+          <div class="section" id="nachos">
+            <h2 class="section-title">Nachos</h2>
+            <ul class="items">
+              <li><span class="item-name">Loaded Nachos</span><span class="price">80/-</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="right">
+          <div class="section" id="beverages">
+            <h2 class="section-title">Beverages</h2>
+            <ul class="items">
+              <li><span class="item-name">Hot Tea</span><span class="price">15/-</span></li>
+              <li><span class="item-name">Hot Coffee</span><span class="price">20/-</span></li>
+              <li><span class="item-name">Cold Coffee</span><span class="price">80/-</span></li>
+              <li><span class="item-name">Cold Coffee with Icecream</span><span class="price">100/-</span></li>
+              <li><span class="item-name">Cold Vietnamese Coffee</span><span class="price">120/-</span></li>
+            </ul>
+          </div>
+
+          <div class="section" id="bhel">
+            <h2 class="section-title">Bhel</h2>
+            <ul class="items">
+              <li><span class="item-name">Murra Bhel</span><span class="price">40/-</span></li>
+              <li><span class="item-name">Nachos Bhel</span><span class="price">40/-</span></li>
+            </ul>
+          </div>
+
+          <div class="section" id="snacks">
+            <h2 class="section-title">Snacks</h2>
+            <ul class="items">
+              <li><span class="item-name">Vada Pav</span><span class="price">30/-</span></li>
+            </ul>
+          </div>
+
+          <div class="section" id="pavbhaji">
+            <h2 class="section-title">Pav Bhaji</h2>
+            <ul class="items">
+              <li><span class="item-name">Pav Bhaji</span><span class="price">90/-</span></li>
+              <li><span class="item-name">Masala Pav Bhaji</span><span class="price">100/-</span></li>
+              <li><span class="item-name">Pav Bhaji Pulav</span><span class="price">100/-</span></li>
+            </ul>
+          </div>
+
+          <div class="section" id="vrat">
+            <h2 class="section-title">Vrat Special</h2>
+            <ul class="items">
+              <li><span class="item-name">Sabu Dana Vada</span><span class="price">60/plate</span></li>
+              <li><span class="item-name">Sabu Dana Khichri</span><span class="price">60/plate</span></li>
+              <li><span class="item-name">Sabu Dana Bhel</span><span class="price">60/plate</span></li>
+              <li><span class="item-name">Masala Garadu</span><span class="price">60/plate</span></li>
+            </ul>
+          </div>
+
+          <div class="section" id="other">
+            <h2 class="section-title">Other</h2>
+            <ul class="items">
+              <li><span class="item-name">Matar Kachori</span><span class="price">25/plate</span></li>
+              <li><span class="item-name">Aloo Gunda</span><span class="price">20/plate</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Ons -->
+      <div class="full-width">
+        <div class="section" id="addons">
+          <h2 class="section-title">Add Ons</h2>
+          <div class="addons-row">
+            <ul class="items">
+              <li><span class="item-name">Extra Cheese</span><span class="price">20/-</span></li>
+              <li><span class="item-name">Extra Veggies</span><span class="price">20/-</span></li>
+            </ul>
+            <ul class="items">
+              <li><span class="item-name">Extra Paneer</span><span class="price">20/-</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <p class="address">Shop no. 5, Street no. 4, Shanti Nagar, Bhilai</p>
+        <p class="phone"><a href="tel:+919201518744">Mob – 9201518744</a></p>
+      </footer>
+
+    </div>
+  </div>
+</body>
+</html>
