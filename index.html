@@ -85,6 +85,17 @@ footer{margin-top:28px;padding-top:22px}
       .menu-wrapper { --border-w: 24px; }
       .inner { padding-left: 12px; padding-right: 12px; }
     }
+
+/* ========== Floating category menu ========== */
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;padding:13px 20px;border:0;border-radius:100px;background:#2c241b;color:#f7f1e8;font:600 .85rem 'Inter',sans-serif;box-shadow:0 6px 20px rgba(44,36,27,.35);cursor:pointer}
+.shade{position:fixed;inset:0;z-index:20;background:rgba(44,36,27,.5)}
+.sheet{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:30;width:min(280px,calc(100vw - 36px));max-height:65vh;overflow-y:auto;padding:8px 0;border-radius:16px;background:#f7f1e8;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.shade[hidden],.sheet[hidden]{display:none}
+.sheet a{display:flex;justify-content:space-between;padding:11px 20px;color:#2c241b;text-decoration:none;font-size:.9rem}
+.sheet a:hover,.sheet a:focus-visible{background:rgba(184,151,58,.16)}
+.sheet span{color:#8a7b6b}
+@media print{.fab,.shade,.sheet{display:none!important}}
+footer{padding-bottom:48px}
 </style>
 </head>
 <body>
@@ -96,23 +107,6 @@ footer{margin-top:28px;padding-top:22px}
 <div class="menu-label">Menu</div>
 <div class="header-rule"></div>
 </header>
-<nav class="cat-nav" aria-label="Menu categories">
-<div class="cat-nav-inner">
-<a class="cat-chip" href="#maggie">Maggie</a>
-<a class="cat-chip" href="#sandwich">Sandwich</a>
-<a class="cat-chip" href="#pizza">Pizza</a>
-<a class="cat-chip" href="#pasta">Pasta</a>
-<a class="cat-chip" href="#fries">Fries</a>
-<a class="cat-chip" href="#nachos">Nachos</a>
-<a class="cat-chip" href="#beverages">Beverages</a>
-<a class="cat-chip" href="#bhel">Bhel</a>
-<a class="cat-chip" href="#snacks">Snacks</a>
-<a class="cat-chip" href="#pavbhaji">Pav Bhaji</a>
-<a class="cat-chip" href="#vrat">Vrat Special</a>
-<a class="cat-chip" href="#other">Other</a>
-<a class="cat-chip" href="#addons">Add Ons</a>
-</div>
-</nav>
 <div class="columns">
 <div class="left">
 <div class="section" id="maggie">
@@ -230,5 +224,29 @@ footer{margin-top:28px;padding-top:22px}
 </footer>
 </div>
 </div>
+<div class="shade" id="shade" hidden></div>
+<nav class="sheet" id="sheet" aria-label="Menu categories" hidden></nav>
+<button class="fab" id="fab" type="button" aria-expanded="false">☰ Menu</button>
+<script>
+const fab=document.getElementById('fab'),sheet=document.getElementById('sheet'),shade=document.getElementById('shade');
+function toggle(open){
+  sheet.hidden=shade.hidden=!open;
+  fab.setAttribute('aria-expanded',open);
+  fab.textContent=open?'✕ Close':'☰ Menu';
+}
+document.querySelectorAll('.section').forEach(s=>{
+  const a=document.createElement('a');
+  a.href='#'+s.id;
+  a.textContent=s.querySelector('.section-title').textContent;
+  const c=document.createElement('span');
+  c.textContent=s.querySelectorAll('li').length;
+  a.appendChild(c);
+  a.onclick=()=>toggle(false);
+  sheet.appendChild(a);
+});
+fab.onclick=()=>toggle(sheet.hidden);
+shade.onclick=()=>toggle(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+</script>
 </body>
 </html>
