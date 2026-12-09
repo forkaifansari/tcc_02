@@ -300,7 +300,8 @@ $('ord').onclick=async e=>{
   else if(b.dataset.del&&confirm('Delete this order?'))await deleteDoc(ref);
 };
 function renderOwnerMenu(){
-  if(!auth||!auth.currentUser||$('mn').contains(document.activeElement))return;
+  const ae=document.activeElement;
+  if(!auth||!auth.currentUser||(ae&&ae.tagName==='INPUT'&&$('mn').contains(ae)))return;
   $('mn').innerHTML=BASE.map(s=>`<div class="section" data-s="${s[0]}"><h2 class="section-title">${s[1]}</h2>${secItems(s).map(it=>`<div class="mrow" data-id="${it.id}"><input class="inp en" value="${esc(it.n)}" aria-label="Name"><input class="inp ep" type="number" min="0" value="${it.p}" aria-label="Price"><button class="so ${it.out?'on':''}">${it.out?'Sold out':'Available'}</button>${it.x?'<button class="rm">Remove</button>':''}</div>`).join('')}
 <div class="mrow add"><input class="inp an" placeholder="New item name"><input class="inp ap" type="number" min="0" placeholder="₹"><button class="ad">+ Add</button></div></div>`).join('');
 }
