@@ -277,7 +277,8 @@ if(db){
 let orders=[],tab='A',first=true,unOrders=null;
 function route(){const o=location.hash==='#owner';$('own').hidden=!o;$('cust').hidden=o;document.title=o?'Owner · The Cravings Cafe':'The Cravings Cafe | Menu'}
 addEventListener('hashchange',route);route();
-const merge=(id,o)=>setDoc(doc(db,'config','menu'),{items:{[id]:o}},{merge:true});
+const fail=e=>{console.error(e);alert('Could not save: '+(e.code||e.message))};
+const merge=(id,o)=>setDoc(doc(db,'config','menu'),{items:{[id]:o}},{merge:true}).catch(fail);
 function beep(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.6)}catch(e){}}
 function setTab(t){tab=t;['A','D','M'].forEach(k=>$('t'+k).classList.toggle('on',k===t));$('ord').hidden=t==='M';$('mn').hidden=t!=='M';renderOrders()}
 $('tA').onclick=()=>setTab('A');$('tD').onclick=()=>setTab('D');$('tM').onclick=()=>setTab('M');
@@ -296,16 +297,23 @@ function renderOrders(){
 $('ord').onclick=async e=>{
   const c=e.target.closest('.card'),b=e.target.closest('button');if(!c||!b)return;
   const ref=doc(db,'orders',c.dataset.oid);
-  if(b.dataset.st)await updateDoc(ref,{status:b.dataset.st});
+  if(b.dataset.st)await updateDoc(ref,{status:b.dataset.st}).catch(fail);
   else if(b.dataset.del&&confirm('Delete this order?'))await deleteDoc(ref);
 };
 function renderOwnerMenu(){
   const ae=document.activeElement;
-  if(!auth||!auth.currentUser||(ae&&ae.tagName==='INPUT'&&$('mn').contains(ae)))return;
+  if(!auth||!auth.currentUser||(ae&&ae.dataset&&ae.dataset.dirty&&$('mn').contains(ae)))return;
+  const row=ae&&$('mn').contains(ae)&&ae.closest('.mrow'),cls=ae&&ae.className.split(' ')[1];
+  paintOwnerMenu();
+  if(row&&row.dataset.id&&cls&&cls!=='so'){const n=$('mn').querySelector(`.mrow[data-id="${row.dataset.id}"] .${cls}`);n&&n.focus()}
+}
+function paintOwnerMenu(){
   $('mn').innerHTML=BASE.map(s=>`<div class="section" data-s="${s[0]}"><h2 class="section-title">${s[1]}</h2>${secItems(s).map(it=>`<div class="mrow" data-id="${it.id}"><input class="inp en" value="${esc(it.n)}" aria-label="Name"><input class="inp ep" type="number" min="0" value="${it.p}" aria-label="Price"><button class="so ${it.out?'on':''}">${it.out?'Sold out':'Available'}</button>${it.x?'<button class="rm">Remove</button>':''}</div>`).join('')}
 <div class="mrow add"><input class="inp an" placeholder="New item name"><input class="inp ap" type="number" min="0" placeholder="₹"><button class="ad">+ Add</button></div></div>`).join('');
 }
+$('mn').oninput=e=>{e.target.dataset.dirty=1};
 $('mn').onchange=e=>{
+  delete e.target.dataset.dirty;
   const r=e.target.closest('.mrow');if(!r||r.classList.contains('add'))return;
   if(e.target.classList.contains('en')&&e.target.value.trim())merge(r.dataset.id,{n:e.target.value.trim()});
   if(e.target.classList.contains('ep')&&e.target.value!=='')merge(r.dataset.id,{p:Math.max(0,+e.target.value)});
@@ -314,10 +322,10 @@ $('mn').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;
   const r=b.closest('.mrow'),ref=doc(db,'config','menu');
   if(b.classList.contains('so'))await merge(r.dataset.id,{out:!(M[r.dataset.id]&&M[r.dataset.id].out)});
-  else if(b.classList.contains('rm')){if(confirm('Remove this item?'))await setDoc(ref,{extra:cfg.extra.filter(x=>x.id!==r.dataset.id)},{merge:true})}
+  else if(b.classList.contains('rm')){if(confirm('Remove this item?'))await setDoc(ref,{extra:cfg.extra.filter(x=>x.id!==r.dataset.id)},{merge:true}).catch(fail)}
   else if(b.classList.contains('ad')){
     const n=r.querySelector('.an').value.trim(),p=+r.querySelector('.ap').value;
-    if(n&&p>=0)await setDoc(ref,{extra:[...cfg.extra,{id:'x'+Date.now(),s:b.closest('.section').dataset.s,n,p}]},{merge:true});
+    if(n&&p>=0)await setDoc(ref,{extra:[...cfg.extra,{id:'x'+Date.now(),s:b.closest('.section').dataset.s,n,p}]},{merge:true}).catch(fail);
   }
 };
 $('login').onsubmit=async e=>{
