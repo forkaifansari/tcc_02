@@ -65,6 +65,7 @@ footer{text-align:center;margin-top:40px;padding:28px 0 48px;border-top:1px soli
 .dh h2,.ow-h{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.6rem;font-weight:700;letter-spacing:.04em}
 .lnk{background:none;border:0;font:500 .75rem 'Inter',sans-serif;color:var(--text-muted);cursor:pointer;text-decoration:underline}
 .ci{border-bottom:1px solid var(--line)}
+.tr{display:flex;justify-content:space-between;font-size:.85rem;color:var(--text-soft);padding-top:8px}
 .tot{display:flex;justify-content:space-between;font-weight:600;padding:14px 0 6px}
 .lbl{display:block;font-size:.62rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin:14px 0 6px}
 .inp{width:100%;padding:11px 14px;border:1px solid var(--line-strong);border-radius:10px;background:#fffdf8;font:400 .9rem 'Inter',sans-serif;color:var(--text)}
@@ -129,6 +130,8 @@ h1{font-size:clamp(1.1rem,5.4vw,1.7rem);letter-spacing:.06em}
 <div class="drawer" id="drawer" role="dialog" aria-label="Your order" hidden>
 <div class="dh"><h2>Your Order</h2><button class="lnk" id="clear" type="button">Clear all</button></div>
 <div id="cl"></div>
+<div class="tr" id="subRow" hidden><span>Subtotal</span><span id="sub"></span></div>
+<div class="tr" id="feeRow" hidden><span id="feeL"></span><span id="feeV"></span></div>
 <div class="tot"><span>Total</span><span id="tot"></span></div>
 <label class="lbl" for="nm">Your name</label><input class="inp" id="nm" autocomplete="name" placeholder="Name">
 <span class="lbl">Order type</span>
@@ -190,7 +193,7 @@ const BASE=[
 let cfg={items:{},extra:[]},M={},cart={};
 try{cart=JSON.parse(localStorage.getItem('cravings-cart')||'{}')||{}}catch(e){}
 function secItems(s){
-  const all=[...s[3].map((x,i)=>({id:s[0]+i,n:x[0],p:x[1],pl:x[2]})),...(cfg.extra||[]).filter(x=>x.s===s[0]).map(x=>({id:x.id,n:x.n,p:x.p,x:1}))];
+  const all=[...s[3].map((x,i)=>({id:s[0]+i,n:x[0],p:x[1],pl:x[2],sec:s[0]})),...(cfg.extra||[]).filter(x=>x.s===s[0]).map(x=>({id:x.id,n:x.n,p:x.p,x:1,sec:s[0]}))];
   return all.map(it=>({...it,...(cfg.items[it.id]||{})}));
 }
 function li(it){
@@ -214,10 +217,15 @@ fab.onclick=()=>toggle(sheet.hidden);shade.onclick=()=>toggle(false);sheet.oncli
 
 /* cart */
 const ids=()=>Object.keys(cart).filter(k=>cart[k]>0&&M[k]&&!M[k].out);
-const total=()=>ids().reduce((s,k)=>s+cart[k]*M[k].p,0);
+const FEE=10; /* takeaway charge per item, in rupees */
+const sub=()=>ids().reduce((s,k)=>s+cart[k]*M[k].p,0);
+/* items that need packing: everything except Add Ons. To charge add-ons too, remove the filter. */
+const packN=()=>ids().filter(k=>M[k].sec!=='addons').reduce((s,k)=>s+cart[k],0);
+const fee=()=>dine?0:FEE*packN();
+const total=()=>sub()+fee();
 const count=()=>ids().reduce((s,k)=>s+cart[k],0);
 function ctl(el){const q=cart[el.dataset.id]||0;el.innerHTML=q?`<button data-d="-1" aria-label="Remove one">−</button><b>${q}</b><button data-d="1" aria-label="Add one">+</button>`:`<button class="add" data-d="1">Add</button>`}
-function drawList(){$('cl').innerHTML=ids().map(k=>`<div class="ci"><span class="item-name">${esc(M[k].n)}</span><span class="r"><span class="price">₹${cart[k]*M[k].p}</span><span class="ctl" data-id="${k}"></span></span></div>`).join('');$('tot').textContent='₹'+total()}
+function drawList(){$('cl').innerHTML=ids().map(k=>`<div class="ci"><span class="item-name">${esc(M[k].n)}</span><span class="r"><span class="price">₹${cart[k]*M[k].p}</span><span class="ctl" data-id="${k}"></span></span></div>`).join('');$('tot').textContent='₹'+total();const f=fee(),n=packN();$('subRow').hidden=$('feeRow').hidden=!f;$('sub').textContent='₹'+sub();$('feeL').textContent=`Takeaway charge (₹${FEE} × ${n} item${n>1?'s':''})`;$('feeV').textContent='₹'+f}
 function refresh(){
   const n=count();
   if(!$('drawer').hidden){if(!n)openCart(false);else drawList()}
@@ -236,7 +244,7 @@ $('shade2').onclick=$('close').onclick=()=>openCart(false);
 $('clear').onclick=()=>{cart={};refresh()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle(false);openCart(false)}});
 let dine=true;
-function setType(d){dine=d;$('tDine').classList.toggle('on',d);$('tTake').classList.toggle('on',!d);$('tblWrap').hidden=!d}
+function setType(d){dine=d;$('tDine').classList.toggle('on',d);$('tTake').classList.toggle('on',!d);$('tblWrap').hidden=!d;refresh()}
 $('tDine').onclick=()=>setType(true);$('tTake').onclick=()=>setType(false);
 /* QR per table: yoursite.com/?table=4 pre-fills the table number */
 try{const tp=new URLSearchParams(location.search).get('table');if(tp)$('tbl').value=tp.trim().slice(0,10)}catch(e){}
@@ -251,6 +259,7 @@ $('send').onclick=async()=>{
   err.textContent='';$('send').disabled=true;
   try{
     const items=ids().map(k=>({n:M[k].n,q:cart[k],p:M[k].p}));
+    if(fee())items.push({n:`Takeaway charge (₹${FEE}/item)`,q:packN(),p:FEE});
     const r=await addDoc(collection(db,'orders'),{name:nm.slice(0,60),type:dine?'Dine-in':'Takeaway',table:dine?tb.slice(0,10):'',note:nt.slice(0,200),items,total:total(),status:'new',createdAt:serverTimestamp()});
     cart={};refresh();openCart(false);track(r.id);
   }catch(e){console.error(e);err.textContent='Could not send your order. Please try again.'}
