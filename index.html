@@ -18,7 +18,7 @@ body.has-cart{padding-bottom:110px}
 .inner{padding:52px 32px 44px}
 header{text-align:center;padding:8px 0 0;position:relative}
 .eyebrow{font-size:.64rem;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
-h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(1.4rem,6vw,3rem);letter-spacing:.08em;line-height:1.15;white-space:nowrap}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(1.4rem,6vw,3rem);letter-spacing:.08em;line-height:1.15;white-space:nowrap;display:inline-block;padding-right:.08em}
 .gold{background:linear-gradient(135deg,#5c4610 0%,#8d6e1f 25%,#a68034 50%,#8d6e1f 75%,#5c4610 100%);background-size:300% 300%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .frame{position:relative;display:inline-block;max-width:calc(100% - 24px);margin:6px 12px 4px;padding:42px 56px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 210' preserveAspectRatio='none'%3E%3Cpath d='M20 85Q180 18 500 85T980 85Q990 90 995 100L995 160Q990 155 980 150Q820 168 500 155T20 155Q10 150 5 140L5 70Q10 75 20 85Z' fill='%23c9a575' opacity='0.7'/%3E%3Cpath d='M15 82Q175 15 500 85T985 87Q993 92 998 102L998 157Q993 152 985 147Q825 165 500 152T15 152Q7 147 2 137L2 67Q7 72 15 82Z' fill='%23d4b894' opacity='0.55'/%3E%3C/svg%3E");background-size:100% 100%;background-repeat:no-repeat;background-position:center}
 .menu-label{text-align:center;font-size:.6rem;font-weight:500;letter-spacing:.38em;text-transform:uppercase;color:var(--text-muted);margin:12px 0 30px}
@@ -98,7 +98,8 @@ footer{text-align:center;margin-top:40px;padding:28px 0 48px;border-top:1px soli
 body{padding:16px 12px;background:#e5ddd0}
 .menu-wrapper{--border-w:24px;border-radius:4px}
 .inner{padding:32px 12px 28px}
-.frame{padding:28px 32px 32px}
+.frame{padding:26px 18px 28px}
+h1{font-size:clamp(1.1rem,5.4vw,1.7rem);letter-spacing:.06em}
 .columns{grid-template-columns:1fr;gap:8px}
 .section{margin-bottom:22px}
 .item-name{font-size:1.15rem}
@@ -107,6 +108,7 @@ body{padding:16px 12px;background:#e5ddd0}
 .mrow{grid-template-columns:1fr 70px auto}
 .mrow .rm{grid-column:span 3}
 }
+@media (max-width:360px){h1{font-size:1rem;letter-spacing:.04em}}
 @media (max-width:380px){.item-name{font-size:1.02rem}.r{gap:6px}.ctl{min-width:68px}}
 </style>
 </head>
@@ -236,6 +238,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle(false);openC
 let dine=true;
 function setType(d){dine=d;$('tDine').classList.toggle('on',d);$('tTake').classList.toggle('on',!d);$('tblWrap').hidden=!d}
 $('tDine').onclick=()=>setType(true);$('tTake').onclick=()=>setType(false);
+/* QR per table: yoursite.com/?table=4 pre-fills the table number */
+try{const tp=new URLSearchParams(location.search).get('table');if(tp)$('tbl').value=tp.trim().slice(0,10)}catch(e){}
 
 /* place order */
 $('send').onclick=async()=>{
