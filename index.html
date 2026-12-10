@@ -101,6 +101,7 @@ body.locked .menu-wrapper,body.locked .fab,body.locked .bar,body.locked .sheet,b
 .mrow .inp{padding:8px 10px}
 .mrow .so.on{background:#a23b2a;border-color:#a23b2a;color:#fff}
 .mrow.add{margin-top:10px}
+.crow{display:flex;gap:8px}.crow .inp{flex:1;padding:8px 10px}.crow button{padding:8px 14px;border-radius:100px;border:1px solid var(--text);background:transparent;font:600 .75rem 'Inter',sans-serif;cursor:pointer;color:var(--text);white-space:nowrap}
 @media (max-width:680px){
 body{padding:16px 12px;background:#e5ddd0}
 .menu-wrapper{--border-w:24px;border-radius:4px}
@@ -197,23 +198,25 @@ const BASE=[
 ['other','Other','R',[['Matar Kachori',25,P],['Aloo Gunda',20,P]]],
 ['addons','Add Ons','A',[['Extra Cheese',20],['Extra Veggies',20],['Extra Paneer',20]]]];
 
-let cfg={items:{},extra:[]},M={},cart={};
+let cfg={items:{},extra:[],cats:[]},M={},cart={};
 try{cart=JSON.parse(localStorage.getItem('cravings-cart')||'{}')||{}}catch(e){}
 function secItems(s){
   const all=[...s[3].map((x,i)=>({id:s[0]+i,n:x[0],p:x[1],pl:x[2],sec:s[0]})),...(cfg.extra||[]).filter(x=>x.s===s[0]).map(x=>({id:x.id,n:x.n,p:x.p,x:1,sec:s[0]}))];
   return all.map(it=>({...it,...(cfg.items[it.id]||{})}));
 }
+/* all categories: built-in ones, then owner-added ones (flag s[4]), Add Ons last */
+function allSecs(){return[...BASE.filter(s=>s[2]!=='A'),...(cfg.cats||[]).map(c=>[c.id,c.t,c.c,[],1]),BASE[BASE.length-1]]}
 function li(it){
   M[it.id]=it;
   return `<li class="${it.out?'out':''}"><span class="item-name">${esc(it.n)}</span><span class="r"><span class="price">${it.out?'Sold out':it.p+(it.pl?'/plate':'/-')}</span>${it.out?'':`<span class="ctl" data-id="${it.id}"></span>`}</span></li>`;
 }
 function renderMenu(){
   M={};const h={L:'',R:''};
-  BASE.forEach(s=>{if(s[2]==='A')return;h[s[2]]+=`<div class="section" id="${s[0]}"><h2 class="section-title">${s[1]}</h2><ul class="items">${secItems(s).map(li).join('')}</ul></div>`});
+  allSecs().forEach(s=>{if(s[2]==='A')return;const it=secItems(s);if(s[4]&&!it.length)return;h[s[2]]+=`<div class="section" id="${s[0]}"><h2 class="section-title">${esc(s[1])}</h2><ul class="items">${it.map(li).join('')}</ul></div>`});
   $('L').innerHTML=h.L;$('R').innerHTML=h.R;
   const a=secItems(BASE[BASE.length-1]),k=Math.ceil(a.length/2);
   $('A1').innerHTML=a.slice(0,k).map(li).join('');$('A2').innerHTML=a.slice(k).map(li).join('');
-  $('sheet').innerHTML=BASE.map(s=>`<a href="#${s[0]}">${s[1]}<span>${secItems(s).length}</span></a>`).join('');
+  $('sheet').innerHTML=allSecs().filter(s=>!s[4]||secItems(s).length).map(s=>`<a href="#${s[0]}">${esc(s[1])}<span>${secItems(s).length}</span></a>`).join('');
   refresh();
 }
 
@@ -299,7 +302,7 @@ $('trackX').onclick=()=>{$('track').hidden=true;unTrack&&unTrack();try{localStor
 /* live menu overrides (sold out, prices, extra items) */
 renderMenu();
 if(db){
-  onSnapshot(doc(db,'config','menu'),s=>{const d=s.exists()?s.data():{};cfg={items:d.items||{},extra:d.extra||[]};renderMenu();renderOwnerMenu()},e=>console.error(e));
+  onSnapshot(doc(db,'config','menu'),s=>{const d=s.exists()?s.data():{};cfg={items:d.items||{},extra:d.extra||[],cats:d.cats||[]};renderMenu();renderOwnerMenu()},e=>console.error(e));
   try{
     const nav=(performance.getEntriesByType('navigation')[0]||{}).type;
     if(nav!=='reload'&&nav!=='back_forward')unlock();
@@ -343,8 +346,8 @@ function renderOwnerMenu(){
   if(row&&row.dataset.id&&cls&&cls!=='so'){const n=$('mn').querySelector(`.mrow[data-id="${row.dataset.id}"] .${cls}`);n&&n.focus()}
 }
 function paintOwnerMenu(){
-  $('mn').innerHTML=BASE.map(s=>`<div class="section" data-s="${s[0]}"><h2 class="section-title">${s[1]}</h2>${secItems(s).map(it=>`<div class="mrow" data-id="${it.id}"><input class="inp en" value="${esc(it.n)}" aria-label="Name"><input class="inp ep" type="number" min="0" value="${it.p}" aria-label="Price"><button class="so ${it.out?'on':''}">${it.out?'Sold out':'Available'}</button>${it.x?'<button class="rm">Remove</button>':''}</div>`).join('')}
-<div class="mrow add"><input class="inp an" placeholder="New item name"><input class="inp ap" type="number" min="0" placeholder="₹"><button class="ad">+ Add</button></div></div>`).join('');
+  $('mn').innerHTML=allSecs().map(s=>`<div class="section" data-s="${s[0]}"><h2 class="section-title">${esc(s[1])}${s[4]?' <button class="rc lnk" type="button">Remove category</button>':''}</h2>${secItems(s).map(it=>`<div class="mrow" data-id="${it.id}"><input class="inp en" value="${esc(it.n)}" aria-label="Name"><input class="inp ep" type="number" min="0" value="${it.p}" aria-label="Price"><button class="so ${it.out?'on':''}">${it.out?'Sold out':'Available'}</button>${it.x?'<button class="rm">Remove</button>':''}</div>`).join('')}
+<div class="mrow add"><input class="inp an" placeholder="New item name"><input class="inp ap" type="number" min="0" placeholder="₹"><button class="ad">+ Add</button></div></div>`).join('')+`<div class="section"><h2 class="section-title">New category</h2><div class="crow"><input class="inp cn" placeholder="Category name, e.g. Shakes" maxlength="30"><button class="ac" type="button">+ Add category</button></div></div>`;
 }
 $('mn').oninput=e=>{e.target.dataset.dirty=1};
 $('mn').onchange=e=>{
@@ -358,6 +361,16 @@ $('mn').onclick=async e=>{
   const r=b.closest('.mrow'),ref=doc(db,'config','menu');
   if(b.classList.contains('so'))await merge(r.dataset.id,{out:!(M[r.dataset.id]&&M[r.dataset.id].out)});
   else if(b.classList.contains('rm')){if(confirm('Remove this item?'))await setDoc(ref,{extra:cfg.extra.filter(x=>x.id!==r.dataset.id)},{merge:true}).catch(fail)}
+  else if(b.classList.contains('ac')){
+    const n=$('mn').querySelector('.cn').value.trim();if(!n)return;
+    const cnt={L:0,R:0};allSecs().forEach(x=>{if(x[2] in cnt)cnt[x[2]]+=secItems(x).length});
+    await setDoc(ref,{cats:[...cfg.cats,{id:'c'+Date.now(),t:n.slice(0,30),c:cnt.L<=cnt.R?'L':'R'}]},{merge:true}).catch(fail);
+    const ci=$('mn').querySelector('.cn');if(ci){ci.value='';delete ci.dataset.dirty;renderOwnerMenu()}
+  }
+  else if(b.classList.contains('rc')){
+    const sid=b.closest('.section').dataset.s;
+    if(confirm('Remove this category and all its items?'))await setDoc(ref,{cats:cfg.cats.filter(c=>c.id!==sid),extra:cfg.extra.filter(x=>x.s!==sid)},{merge:true}).catch(fail);
+  }
   else if(b.classList.contains('ad')){
     const n=r.querySelector('.an').value.trim(),p=+r.querySelector('.ap').value;
     if(n&&p>=0)await setDoc(ref,{extra:[...cfg.extra,{id:'x'+Date.now(),s:b.closest('.section').dataset.s,n,p}]},{merge:true}).catch(fail);
