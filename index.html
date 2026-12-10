@@ -79,6 +79,12 @@ footer{text-align:center;margin-top:40px;padding:28px 0 48px;border-top:1px soli
 .hint{text-align:center;font-size:.72rem;color:var(--text-muted);margin-top:10px}
 #track{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:12px;align-items:center;padding:11px 18px;border-radius:100px;background:#2c241b;color:#f7f1e8;font-size:.82rem;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
 #track button{background:none;border:0;color:#f7f1e8;cursor:pointer;font-size:1rem}
+#lock{max-width:460px;margin:10vh auto 0}
+.lk{background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;padding:40px 26px;text-align:center;box-shadow:0 8px 32px rgba(44,36,27,.08)}
+.lk h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:2rem;font-weight:700;margin:6px 0 14px}
+.lks{display:inline-block;padding:10px 18px;border-radius:100px;background:#2c241b;color:#f7f1e8;font-size:.85rem;margin-bottom:18px}
+.lk .hint{font-size:.85rem;line-height:1.6;margin-top:0}
+body.locked .menu-wrapper,body.locked .fab,body.locked .bar,body.locked .sheet,body.locked .shade,body.locked .drawer,body.locked #track{display:none!important}
 /* owner */
 #own{max-width:860px;margin:0 auto;background:var(--bg);padding:28px 22px 60px;border-radius:4px;box-shadow:0 8px 32px rgba(44,36,27,.08)}
 .tabs{display:flex;gap:8px;margin:16px 0}
@@ -136,13 +142,14 @@ h1{font-size:clamp(1.1rem,5.4vw,1.7rem);letter-spacing:.06em}
 <label class="lbl" for="nm">Your name</label><input class="inp" id="nm" autocomplete="name" placeholder="Name">
 <span class="lbl">Order type</span>
 <div class="seg"><button type="button" id="tDine" class="on">Dine-in</button><button type="button" id="tTake">Takeaway</button></div>
-<div id="tblWrap"><label class="lbl" for="tbl">Table number</label><input class="inp" id="tbl" inputmode="numeric" placeholder="e.g. 4"></div>
+<div id="tblWrap"><span class="lbl">Your table</span><div class="seg" id="tblSeg"></div></div>
 <label class="lbl" for="note">Note (optional)</label><input class="inp" id="note" placeholder="Less spicy, extra cheese…">
 <div class="err" id="err" role="alert"></div>
 <button class="btn" id="send" type="button">Place order</button>
 <p class="hint">Pay at the counter once your order is ready.</p>
 <button class="lnk" id="close" type="button" style="display:block;margin:12px auto 0">Keep browsing</button>
 </div>
+<div id="lock" hidden><div class="lk"><div class="eyebrow">Order placed</div><h2>Thank you, <span id="lockN"></span>!</h2><div class="lks" id="lockS"></div><p class="hint">To order again, please scan the QR code on your table once more.</p></div></div>
 <div id="track" hidden><span id="trackT"></span><button id="trackX" aria-label="Dismiss">✕</button></div>
 </div>
 
@@ -246,26 +253,33 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle(false);openC
 let dine=true;
 function setType(d){dine=d;$('tDine').classList.toggle('on',d);$('tTake').classList.toggle('on',!d);$('tblWrap').hidden=!d;refresh()}
 $('tDine').onclick=()=>setType(true);$('tTake').onclick=()=>setType(false);
-/* QR per table: yoursite.com/?table=4 pre-fills the table number */
-try{const tp=new URLSearchParams(location.search).get('table');if(tp)$('tbl').value=tp.trim().slice(0,10)}catch(e){}
+/* tables: change TABLES if the cafe adds more. QR per table: yoursite.com/?table=1 */
+const TABLES=2;let tbl='';
+function setTbl(t){tbl=t;document.querySelectorAll('#tblSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+$('tblSeg').innerHTML=Array.from({length:TABLES},(_,i)=>`<button type="button" data-t="${i+1}">Table ${i+1}</button>`).join('');
+$('tblSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTbl(b.dataset.t)};
+try{const tp=+new URLSearchParams(location.search).get('table');if(tp>=1&&tp<=TABLES)setTbl(String(tp))}catch(e){}
 
 /* place order */
 $('send').onclick=async()=>{
-  const nm=$('nm').value.trim(),tb=$('tbl').value.trim(),nt=$('note').value.trim(),err=$('err');
+  const nm=$('nm').value.trim(),tb=tbl,nt=$('note').value.trim(),err=$('err');
   if(!count())return;
   if(!nm){err.textContent='Please enter your name.';return}
-  if(dine&&!tb){err.textContent='Please enter your table number.';return}
+  if(dine&&!tb){err.textContent='Please choose your table.';return}
   if(!db){err.textContent='Ordering is not set up yet. Please order at the counter.';return}
   err.textContent='';$('send').disabled=true;
   try{
     const items=ids().map(k=>({n:M[k].n,q:cart[k],p:M[k].p}));
     if(fee())items.push({n:`Takeaway charge (₹${FEE}/item)`,q:packN(),p:FEE});
     const r=await addDoc(collection(db,'orders'),{name:nm.slice(0,60),type:dine?'Dine-in':'Takeaway',table:dine?tb.slice(0,10):'',note:nt.slice(0,200),items,total:total(),status:'new',createdAt:serverTimestamp()});
-    cart={};refresh();openCart(false);track(r.id);
+    cart={};refresh();openCart(false);track(r.id);lock(r.id);
   }catch(e){console.error(e);err.textContent='Could not send your order. Please try again.'}
   $('send').disabled=false;
 };
 
+/* lock the menu after ordering; a fresh scan (new page load, not a refresh) unlocks it */
+function lock(id){try{localStorage.setItem('cravings-lock',id)}catch(e){}document.body.classList.add('locked');$('lock').hidden=false;scrollTo(0,0)}
+function unlock(){try{localStorage.removeItem('cravings-lock')}catch(e){}document.body.classList.remove('locked');$('lock').hidden=true}
 /* customer order tracking */
 let unTrack=null;
 const ST={new:'received',preparing:'being prepared',ready:'ready, please collect!',done:'completed. Thank you!'};
@@ -273,8 +287,11 @@ function track(id){
   try{localStorage.setItem('cravings-last',id)}catch(e){}
   unTrack&&unTrack();
   unTrack=onSnapshot(doc(db,'orders',id),s=>{
-    if(!s.exists()||s.data().status==='done'&&s.metadata.fromCache){$('track').hidden=true;return}
-    $('trackT').textContent=`Order #${id.slice(-4).toUpperCase()} is ${ST[s.data().status]||'received'}`;$('track').hidden=false;
+    if(!s.exists()){$('track').hidden=true;if(!s.metadata.fromCache)unlock();return}
+    const d=s.data(),t=`Order #${id.slice(-4).toUpperCase()} is ${ST[d.status]||'received'}`;
+    $('lockN').textContent=d.name;$('lockS').textContent=t;
+    if(d.status==='done'&&(s.metadata.fromCache||!document.body.classList.contains('locked'))){$('track').hidden=true;return}
+    $('trackT').textContent=t;$('track').hidden=false;
   },()=>{$('track').hidden=true});
 }
 $('trackX').onclick=()=>{$('track').hidden=true;unTrack&&unTrack();try{localStorage.removeItem('cravings-last')}catch(e){}};
@@ -283,6 +300,11 @@ $('trackX').onclick=()=>{$('track').hidden=true;unTrack&&unTrack();try{localStor
 renderMenu();
 if(db){
   onSnapshot(doc(db,'config','menu'),s=>{const d=s.exists()?s.data():{};cfg={items:d.items||{},extra:d.extra||[]};renderMenu();renderOwnerMenu()},e=>console.error(e));
+  try{
+    const nav=(performance.getEntriesByType('navigation')[0]||{}).type;
+    if(nav!=='reload'&&nav!=='back_forward')unlock();
+    const lk=localStorage.getItem('cravings-lock');if(lk){lock(lk);track(lk)}
+  }catch(e){}
   try{const last=localStorage.getItem('cravings-last');if(last)track(last)}catch(e){}
 }
 
