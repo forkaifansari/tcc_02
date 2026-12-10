@@ -66,6 +66,7 @@ footer{text-align:center;margin-top:40px;padding:28px 0 48px;border-top:1px soli
 .lnk{background:none;border:0;font:500 .75rem 'Inter',sans-serif;color:var(--text-muted);cursor:pointer;text-decoration:underline}
 .ci{border-bottom:1px solid var(--line)}
 .tr{display:flex;justify-content:space-between;font-size:.85rem;color:var(--text-soft);padding-top:8px}
+.tfix{padding:11px 14px;border:1px solid var(--gold);border-radius:10px;background:#fffdf8;font-weight:600;font-size:.9rem}
 .tot{display:flex;justify-content:space-between;font-weight:600;padding:14px 0 6px}
 .lbl{display:block;font-size:.62rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin:14px 0 6px}
 .inp{width:100%;padding:11px 14px;border:1px solid var(--line-strong);border-radius:10px;background:#fffdf8;font:400 .9rem 'Inter',sans-serif;color:var(--text)}
@@ -258,10 +259,11 @@ function setType(d){dine=d;$('tDine').classList.toggle('on',d);$('tTake').classL
 $('tDine').onclick=()=>setType(true);$('tTake').onclick=()=>setType(false);
 /* tables: change TABLES if the cafe adds more. QR per table: yoursite.com/?table=1 */
 const TABLES=2;let tbl='';
+const LOCK_TABLE=true; /* true: a table chosen by scanning its QR can't be changed on the form. false: customers can switch tables */
 function setTbl(t){tbl=t;document.querySelectorAll('#tblSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
 $('tblSeg').innerHTML=Array.from({length:TABLES},(_,i)=>`<button type="button" data-t="${i+1}">Table ${i+1}</button>`).join('');
 $('tblSeg').onclick=e=>{const b=e.target.closest('button');if(b)setTbl(b.dataset.t)};
-try{const tp=+new URLSearchParams(location.search).get('table');if(tp>=1&&tp<=TABLES)setTbl(String(tp))}catch(e){}
+try{const tp=+new URLSearchParams(location.search).get('table');if(Number.isInteger(tp)&&tp>=1&&tp<=TABLES){setTbl(String(tp));if(LOCK_TABLE){$('tblSeg').className='tfix';$('tblSeg').textContent='Table '+tp}}}catch(e){}
 
 /* place order */
 $('send').onclick=async()=>{
