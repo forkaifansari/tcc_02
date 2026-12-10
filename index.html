@@ -315,7 +315,7 @@ if(db){
 
 /* ===== owner screen (#owner) ===== */
 let orders=[],tab='A',first=true,unOrders=null;
-function route(){const o=location.hash==='#owner';$('own').hidden=!o;$('cust').hidden=o;document.title=o?'Owner · The Cravings Cafe':'The Cravings Cafe | Menu'}
+function route(){const o=location.hash==='#divyansh';$('own').hidden=!o;$('cust').hidden=o;document.title=o?'Owner · The Cravings Cafe':'The Cravings Cafe | Menu'}
 addEventListener('hashchange',route);route();
 const fail=e=>{console.error(e);alert('Could not save: '+(e.code||e.message))};
 const merge=(id,o)=>setDoc(doc(db,'config','menu'),{items:{[id]:o}},{merge:true}).catch(fail);
